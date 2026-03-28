@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% set active_page = 'leads' %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-[slideDown_0.5s_ease-out]">
+    <div>
+        <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-cyan to-neon-purple bg-clip-text text-transparent tracking-tighter mb-1">CRM Lidlar</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Incoming Flux Management</p>
+    </div>
+    <button onclick="document.getElementById('addLeadModal').classList.remove('hidden')"
+            class="px-6 py-3 glass-dark neon-border-blue rounded-2xl text-xs font-black text-neon-blue hover:shadow-neon-blue transition-all flex items-center space-x-2 active-glow">
+        <i class="fa-solid fa-bolt"></i><span>Yangi Lid</span>
+    </button>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  {% for msg in messages %}
+  <div class="mb-4 px-5 py-3 bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan rounded-2xl text-xs font-black uppercase tracking-widest">{{ msg }}</div>
+  {% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- Kanban Board -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-5 animate-[fadeIn_0.8s_ease-out]">
+    {% set statuses = [('New', 'neon-blue', 'fa-star'), ('Warm', 'neon-purple', 'fa-fire'), ('Hot', 'neon-pink', 'fa-bolt'), ('Converted', 'neon-cyan', 'fa-check-circle')] %}
+    {% for status_name, color, icon in statuses %}
+    <div class="glass-dark rounded-[2rem] p-5 flex flex-col border border-slate-800 hover:border-{{ color }}/30 transition-all">
+        <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid {{ icon }} text-{{ color }} text-sm"></i>
+                <h3 class="text-xs font-black text-white uppercase tracking-widest">{{ status_name }}</h3>
+            </div>
+            <span class="w-6 h-6 rounded-lg bg-{{ color }}/10 border border-{{ color }}/20 flex items-center justify-center text-[10px] font-black text-{{ color }}">
+                {{ leads | selectattr('status', 'equalto', status_name) | list | length }}
+            </span>
+        </div>
+
+        <div class="space-y-3 flex-1 min-h-[200px]">
+            {% for lead in leads if lead.status == status_name %}
+            <div class="glass-dark p-4 rounded-2xl border border-slate-700 hover:border-{{ color }}/40 transition-all group">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-sm font-black text-white leading-tight">{{ lead.name }}</p>
+                    <form method="POST" action="/leads/delete/{{ lead.id }}"
+                          onsubmit="return confirm('O\'chirilsinmi?')">
+                        <button type="submit" class="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-slate-600 hover:text-neon-pink transition-all text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </form>
+                </div>
+                <p class="text-[10px] text-slate-500 font-bold mb-3">{{ lead.phone }}</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-[9px] font-black text-slate-600 uppercase">{{ lead.source }}</span>
+                    <!-- Status Change -->
+                    <div class="flex space-x-1">
+                        {% if status_name != 'Converted' %}
+                        <form method="POST" action="/leads/update/{{ lead.id }}">
+                            <input type="hidden" name="status" value="{{ 'Warm' if status_name == 'New' else ('Hot' if status_name == 'Warm' else 'Converted') }}">
+                            <button type="submit" title="Keyingi bosqich" class="w-6 h-6 flex items-center justify-center text-slate-500 hover:text-neon-cyan transition-colors text-xs">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Lead Modal -->
+<div id="addLeadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-blue rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black text-white uppercase tracking-tight">Yangi Lid</h2>
+            <button onclick="document.getElementById('addLeadModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/leads/add" class="space-y-5">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">To'liq ism</label>
+                <input type="text" name="name" required placeholder="Sardor Karimov"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Telefon</label>
+                <input type="text" name="phone" required placeholder="+998901234567"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Manba</label>
+                <select name="source" class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="Instagram">Instagram</option>
+                    <option value="Telegram">Telegram</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Website">Website</option>
+                    <option value="Manual">Qo'lda kiritildi</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Eslatma</label>
+                <textarea name="notes" rows="2" placeholder="Qo'shimcha ma'lumot..."
+                          class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-blue rounded-2xl text-sm font-black text-white hover:bg-neon-blue/10 active-glow transition-all uppercase tracking-widest">
+                Lidni qo'shish
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

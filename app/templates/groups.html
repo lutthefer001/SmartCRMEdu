@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% set active_page = 'groups' %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-[slideDown_0.5s_ease-out]">
+    <div>
+        <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-purple to-neon-pink bg-clip-text text-transparent tracking-tighter mb-1">Guruhlar</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Network Group Cluster Management</p>
+    </div>
+    <div class="flex space-x-3">
+        {% if current_user.role == 'Admin' %}
+        <button onclick="document.getElementById('addCourseModal').classList.remove('hidden')"
+                class="px-5 py-3 glass-dark neon-border-purple rounded-2xl text-xs font-black text-neon-purple hover:shadow-neon-purple transition-all flex items-center space-x-2">
+            <i class="fa-solid fa-book-open"></i><span>Kurs qo'shish</span>
+        </button>
+        {% endif %}
+        <button onclick="document.getElementById('addGroupModal').classList.remove('hidden')"
+                class="px-5 py-3 glass-dark neon-border-blue rounded-2xl text-xs font-black text-neon-blue hover:shadow-neon-blue transition-all flex items-center space-x-2">
+            <i class="fa-solid fa-plus"></i><span>Yangi Guruh</span>
+        </button>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  {% for msg in messages %}
+  <div class="mb-4 px-5 py-3 bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan rounded-2xl text-xs font-black uppercase tracking-widest">{{ msg }}</div>
+  {% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-[fadeIn_0.8s_ease-out]">
+    {% for group in groups %}
+    <div class="glass-dark p-7 rounded-[2.5rem] neon-border-purple shadow-3d hover:shadow-neon-purple transition-all duration-500 flex flex-col">
+        <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 bg-neon-purple/10 rounded-2xl flex items-center justify-center text-neon-purple text-2xl border border-neon-purple/20">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <span class="text-[10px] font-black text-neon-cyan px-3 py-1 bg-neon-blue/10 rounded-full border border-neon-blue/20">
+                {{ group.students | length }} talaba
+            </span>
+        </div>
+        <h3 class="text-xl font-black text-white uppercase tracking-tight mb-1">{{ group.name }}</h3>
+        <p class="text-[10px] font-bold text-neon-purple uppercase tracking-widest mb-5">{{ group.course.name if group.course else '—' }}</p>
+        <div class="space-y-2 mb-6 flex-1">
+            <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                <i class="fa-solid fa-clock text-neon-purple/50 w-4"></i>
+                <span>{{ group.schedule or 'Belgilanmagan' }}</span>
+            </div>
+            <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                <i class="fa-solid fa-door-open text-neon-purple/50 w-4"></i>
+                <span>Xona: {{ group.room or '—' }}</span>
+            </div>
+            <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                <i class="fa-solid fa-user-tie text-neon-purple/50 w-4"></i>
+                <span>{{ group.teacher.username if group.teacher else 'Tayinlanmagan' }}</span>
+            </div>
+        </div>
+        <div class="flex space-x-2 pt-4 border-t border-slate-800">
+            <form method="POST" action="/groups/delete/{{ group.id }}" class="flex-1"
+                  onsubmit="return confirm('Guruhni o\'chirishni tasdiqlaysizmi?')">
+                <button type="submit" class="w-full py-3 glass-dark rounded-xl text-xs font-black text-neon-pink hover:bg-neon-pink/10 transition-all border border-slate-700 hover:border-neon-pink/30">
+                    <i class="fa-solid fa-trash mr-2"></i>O'chirish
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full py-20 text-center glass-dark rounded-[2.5rem] border-dashed border-slate-700">
+        <i class="fa-solid fa-cubes-stacked text-6xl text-slate-800 mb-4 block"></i>
+        <p class="text-slate-500 font-black tracking-widest uppercase text-sm">Hech qanday guruh topilmadi</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Group Modal -->
+<div id="addGroupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-purple rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black text-white uppercase tracking-tight">Yangi Guruh</h2>
+            <button onclick="document.getElementById('addGroupModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/groups/add" class="space-y-4">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Guruh nomi</label>
+                <input type="text" name="name" required placeholder="Python-001"
+                       class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Kurs</label>
+                <select name="course_id" required class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="">— Tanlang —</option>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">O'qituvchi</label>
+                <select name="teacher_id" class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="">— Tayinlanmagan —</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">{{ teacher.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Xona</label>
+                    <input type="text" name="room" placeholder="Xona 3"
+                           class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none font-bold text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Jadval</label>
+                    <input type="text" name="schedule" placeholder="D-Ch-J 14:00"
+                           class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none font-bold text-sm">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-purple rounded-2xl text-sm font-black text-white hover:bg-neon-purple/10 transition-all uppercase tracking-widest mt-2">
+                Guruh yaratish
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Course Modal -->
+{% if current_user.role == 'Admin' %}
+<div id="addCourseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-blue rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black text-white uppercase tracking-tight">Yangi Kurs</h2>
+            <button onclick="document.getElementById('addCourseModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/courses/add" class="space-y-4">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Kurs nomi</label>
+                <input type="text" name="name" required placeholder="Python Foundation"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Narxi (UZS)</label>
+                    <input type="number" name="price" required placeholder="1200000"
+                           class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none font-bold text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Davomiyligi</label>
+                    <input type="text" name="duration" placeholder="3 oy"
+                           class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none font-bold text-sm">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-blue rounded-2xl text-sm font-black text-white hover:bg-neon-blue/10 transition-all uppercase tracking-widest mt-2">
+                Kurs qo'shish
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

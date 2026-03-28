@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sertifikat - {{ current_user.username }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #030712;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 28px;
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid rgba(14, 165, 233, 0.4);
+            color: #0ea5e9;
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 900;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .print-btn:hover { background: rgba(14, 165, 233, 0.2); }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 12px 20px;
+            background: rgba(15,23,42,0.7);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #94a3b8;
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 11px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.3s;
+        }
+        .back-btn:hover { color: #ffffff; }
+
+        .cert-wrapper {
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            border: 2px solid rgba(14, 165, 233, 0.4);
+            border-radius: 32px;
+            padding: 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(14, 165, 233, 0.15), 0 0 120px rgba(168, 85, 247, 0.08);
+        }
+
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: -100px; right: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(14,165,233,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .certificate::after {
+            content: '';
+            position: absolute;
+            bottom: -100px; left: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(168,85,247,0.10) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .logo-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #0ea5e9, #a855f7);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; margin: 0 auto 20px;
+            box-shadow: 0 0 30px rgba(14,165,233,0.4);
+        }
+
+        .cert-org {
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            color: #0ea5e9;
+            margin-bottom: 8px;
+        }
+
+        .cert-title {
+            font-size: 42px;
+            font-weight: 900;
+            background: linear-gradient(to right, #ffffff, #06b6d4, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            margin-bottom: 40px;
+            line-height: 1.1;
+        }
+
+        .cert-divider {
+            width: 120px; height: 2px;
+            background: linear-gradient(to right, transparent, #0ea5e9, transparent);
+            margin: 0 auto 40px;
+        }
+
+        .cert-presented {
+            font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.3em;
+            color: #64748b; margin-bottom: 12px;
+        }
+
+        .cert-name {
+            font-size: 48px; font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            margin-bottom: 40px;
+            text-shadow: 0 0 40px rgba(14,165,233,0.3);
+        }
+
+        .cert-desc {
+            font-size: 15px; font-weight: 600;
+            color: #94a3b8; line-height: 1.8;
+            max-width: 580px; margin: 0 auto 40px;
+        }
+
+        .cert-courses {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            justify-content: center; margin-bottom: 50px;
+        }
+
+        .cert-course-tag {
+            padding: 8px 20px;
+            background: rgba(14,165,233,0.08);
+            border: 1px solid rgba(14,165,233,0.3);
+            border-radius: 20px;
+            font-size: 11px; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 0.15em;
+            color: #06b6d4;
+        }
+
+        .cert-footer {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-top: 50px; padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .cert-sign {
+            text-align: center;
+        }
+
+        .cert-sign-line {
+            width: 140px; height: 1px;
+            background: rgba(255,255,255,0.15);
+            margin-bottom: 8px;
+        }
+
+        .cert-sign-name { font-size: 12px; font-weight: 900; color: #ffffff; }
+        .cert-sign-role { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.2em; }
+
+        .cert-date {
+            font-size: 12px; font-weight: 700;
+            color: #64748b; text-transform: uppercase; letter-spacing: 0.2em;
+        }
+
+        .cert-watermark {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 160px; font-weight: 900;
+            color: rgba(14,165,233,0.03);
+            pointer-events: none; user-select: none;
+            letter-spacing: -0.05em;
+        }
+
+        @media print {
+            body { background: white !important; padding: 0; }
+            .print-btn, .back-btn { display: none; }
+            .certificate {
+                background: white !important;
+                border-color: #0ea5e9 !important;
+                box-shadow: none !important;
+                border-radius: 16px;
+                color: #000 !important;
+            }
+            .cert-title { -webkit-text-fill-color: #0ea5e9 !important; }
+            .cert-name { color: #000 !important; }
+            .cert-desc { color: #333 !important; }
+            .cert-divider { background: #0ea5e9; }
+        }
+    </style>
+</head>
+<body>
+    <a href="/cabinet" class="back-btn">← Kabinetga qaytish</a>
+    <button class="print-btn" onclick="window.print()">
+        <i>⬇</i> PDF sifatida saqlash
+    </button>
+
+    <div class="cert-wrapper">
+        <div class="certificate">
+            <div class="cert-watermark">SC</div>
+
+            <div class="logo-icon">🎓</div>
+
+            <p class="cert-org">SmartCRM O'quv Markazi</p>
+            <h1 class="cert-title">Sertifikat</h1>
+            <div class="cert-divider"></div>
+
+            <p class="cert-presented">Ushbu sertifikat taqdim etiladi</p>
+            <h2 class="cert-name">{{ current_user.username }}</h2>
+
+            <p class="cert-desc">
+                SmartCRM o'quv markazining dasturida muvaffaqiyatli ishtirok etganligi va
+                quyidagi kurslarda o'z bilim hamda ko'nikmalarini oshirganligi uchun
+                ushbu sertifikat topshiriladi.
+            </p>
+
+            {% if groups %}
+            <div class="cert-courses">
+                {% for group in groups %}
+                <span class="cert-course-tag">{{ group.course.name if group.course else group.name }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="cert-courses">
+                <span class="cert-course-tag">SmartCRM Academy</span>
+            </div>
+            {% endif %}
+
+            <div class="cert-footer">
+                <div class="cert-sign">
+                    <div class="cert-sign-line"></div>
+                    <p class="cert-sign-name">Admin</p>
+                    <p class="cert-sign-role">Markaz Rahbari</p>
+                </div>
+
+                <div class="cert-date" id="cert-date"></div>
+
+                <div class="cert-sign">
+                    <div class="cert-sign-line"></div>
+                    <p class="cert-sign-name">{{ current_user.username }}</p>
+                    <p class="cert-sign-role">O'quvchi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const d = new Date();
+        document.getElementById('cert-date').textContent =
+            d.getDate() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear();
+    </script>
+</body>
+</html>

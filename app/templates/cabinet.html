@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% set active_page = 'cabinet' %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end animate-[slideDown_0.5s_ease-out] gap-6">
+    <div>
+        <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-cyan to-neon-blue bg-clip-text text-transparent tracking-tighter mb-2">Shaxsiy Kabinet</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Student: <span class="text-neon-cyan">{{ current_user.username }}</span></p>
+    </div>
+    <div class="flex space-x-3">
+        <a href="/cabinet/certificate" target="_blank"
+           class="px-5 py-3 glass-dark neon-border-blue rounded-xl text-[10px] font-black text-neon-blue hover:shadow-neon-blue transition-all uppercase tracking-widest flex items-center space-x-2">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Sertifikat Yuklash</span>
+        </a>
+        <button onclick="document.getElementById('messageModal').classList.remove('hidden')"
+                class="px-5 py-3 glass-dark neon-border-purple rounded-xl text-[10px] font-black text-neon-purple hover:shadow-neon-purple transition-all uppercase tracking-widest active-glow flex items-center space-x-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Markazga Xabar</span>
+        </button>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  {% for msg in messages %}
+  <div class="mb-6 px-5 py-4 bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan rounded-2xl text-xs font-black uppercase tracking-widest animate-pulse">
+    <i class="fa-solid fa-circle-check mr-2"></i>{{ msg }}
+  </div>
+  {% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
+    <!-- Profile Card -->
+    <div class="lg:col-span-1 glass-dark p-8 rounded-[3rem] neon-border-blue relative overflow-hidden hover:shadow-neon-blue transition-all duration-700 float-3d">
+        <div class="absolute -right-8 -top-8 w-40 h-40 bg-neon-blue/10 rounded-full blur-3xl opacity-50"></div>
+        <div class="flex flex-col items-center text-center relative z-10">
+            <div class="w-28 h-28 rounded-[2rem] p-1 bg-gradient-to-tr from-neon-blue via-neon-cyan to-neon-purple mb-6 shadow-neon-blue float-3d overflow-hidden">
+                <img src="https://ui-avatars.com/api/?name={{ current_user.username }}&background=030712&size=200&color=0ea5e9" class="w-full h-full rounded-[1.8rem] object-cover">
+            </div>
+            <h2 class="text-xl font-black text-white uppercase tracking-tighter mb-1">{{ current_user.username }}</h2>
+            <p class="text-[9px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6">O'quvchi</p>
+
+            <div class="w-full space-y-3">
+                <div class="flex justify-between items-center p-4 glass-dark rounded-2xl bg-white/5 border border-neon-blue/20">
+                    <span class="text-[9px] font-black text-slate-500 uppercase">Balans</span>
+                    <span class="text-xs font-black {{ 'text-neon-pink' if student and student.balance < 0 else 'text-neon-cyan' }} tracking-widest">
+                        {{ "{:,.0f}".format(student.balance if student else 0) }} UZS
+                    </span>
+                </div>
+                <div class="flex justify-between items-center p-4 glass-dark rounded-2xl bg-white/5 border border-neon-purple/20">
+                    <span class="text-[9px] font-black text-slate-500 uppercase">Status</span>
+                    <span class="text-[10px] font-black text-white px-2 py-0.5 bg-neon-purple/10 rounded-lg border border-neon-purple/20">
+                        {{ student.status if student else 'Active' }}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center p-4 glass-dark rounded-2xl bg-white/5 border border-slate-700">
+                    <span class="text-[9px] font-black text-slate-500 uppercase">Guruhlar</span>
+                    <span class="text-xs font-black text-white">{{ student.assigned_groups | list | length if student else 0 }}</span>
+                </div>
+            </div>
+
+            <a href="/settings" class="mt-6 w-full py-3 glass-dark border border-slate-700 rounded-2xl text-[10px] font-black text-slate-400 hover:text-white transitions-all uppercase tracking-widest flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-pen-to-square"></i><span>Profilni tahrirlash</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Groups -->
+    <div class="lg:col-span-3 glass-dark rounded-[3rem] neon-border-purple shadow-3d p-8 animate-[fadeIn_0.8s_ease-out]">
+        <h2 class="text-xl font-black text-white mb-8 tracking-tight uppercase flex items-center space-x-3">
+            <i class="fa-solid fa-chart-line text-neon-purple"></i>
+            <span>Faol Guruhlar</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for group in student.assigned_groups %}
+            <div class="glass-dark p-6 rounded-[2rem] border border-neon-purple/20 hover:border-neon-purple/50 transition-all duration-500 group">
+                <div class="flex justify-between items-start mb-5">
+                    <div class="w-14 h-14 glass-dark rounded-2xl flex items-center justify-center text-neon-purple text-2xl border border-neon-purple/20 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <span class="text-[9px] font-black text-neon-cyan px-3 py-1 bg-neon-blue/10 rounded-full border border-neon-blue/20 animate-pulse">FAOL</span>
+                </div>
+                <h3 class="text-lg font-black text-white uppercase tracking-tight">{{ group.name }}</h3>
+                <p class="text-[10px] font-bold text-slate-500 tracking-widest uppercase mb-5">{{ group.course.name if group.course else '—' }}</p>
+                <div class="space-y-2">
+                    <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                        <i class="fa-solid fa-clock text-neon-purple w-4"></i>
+                        <span>{{ group.schedule or 'Belgilanmagan' }}</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                        <i class="fa-solid fa-user-tie text-neon-purple w-4"></i>
+                        <span>{{ group.teacher.username if group.teacher else 'Belgilanmagan' }}</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-slate-400 text-xs font-bold">
+                        <i class="fa-solid fa-door-open text-neon-purple w-4"></i>
+                        <span>{{ group.room or '—' }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full py-16 text-center glass-dark rounded-[2rem] border-dashed border-slate-700">
+                <i class="fa-solid fa-satellite-dish text-5xl text-slate-800 mb-4 block"></i>
+                <p class="text-slate-500 font-black tracking-widest uppercase text-xs">Hali hech qaysi guruhga qo'shilmagan</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-[fadeIn_1.2s_ease-out]">
+    <!-- Payment History -->
+    <div class="glass-dark rounded-[2.5rem] neon-border-blue shadow-3d overflow-hidden">
+        <div class="p-8 border-b border-slate-800 flex justify-between items-center bg-white/5">
+            <div>
+                <h2 class="text-lg font-black text-white tracking-tight uppercase">To'lovlar Tarixi</h2>
+                <p class="text-[9px] font-bold text-slate-500 tracking-widest uppercase">Barcha tranzaksiyalar</p>
+            </div>
+            <div class="w-12 h-12 bg-neon-blue/10 rounded-2xl flex items-center justify-center text-neon-blue border border-neon-blue/20">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+        </div>
+        <div class="p-5 space-y-3 max-h-80 overflow-y-auto scrollbar-hide">
+            {% for payment in student.payments | sort(attribute='date', reverse=True) %}
+            <div class="flex justify-between items-center p-5 glass-dark rounded-2xl border border-neon-blue/10 hover:bg-white/5 transition-all group">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 rounded-xl bg-neon-blue/10 border border-neon-blue/20 flex items-center justify-center text-neon-blue group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-receipt text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black text-white">{{ payment.method }}</p>
+                        <p class="text-[9px] text-slate-500 font-bold">{{ payment.date.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                </div>
+                <p class="text-sm font-black text-neon-cyan">+ {{ "{:,.0f}".format(payment.amount) }} UZS</p>
+            </div>
+            {% else %}
+            <div class="py-12 text-center">
+                <p class="text-slate-500 font-bold tracking-widest uppercase text-xs">Hali to'lov kiritilmagan</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Attendance Chart -->
+    <div class="glass-dark rounded-[2.5rem] neon-border-purple shadow-3d p-8 flex flex-col">
+        <h2 class="text-lg font-black text-white mb-8 tracking-tight uppercase flex items-center space-x-3">
+            <i class="fa-solid fa-chart-bar text-neon-purple"></i>
+            <span>Davomat Ko'rsatkichi</span>
+        </h2>
+        <div class="space-y-6 flex-1">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Umumiy davomat</span>
+                <span class="text-[10px] font-black text-neon-cyan px-3 py-1 glass-dark rounded-lg border border-neon-blue/20">87%</span>
+            </div>
+            <div class="w-full h-2 glass-dark rounded-full overflow-hidden">
+                <div class="w-[87%] h-full bg-gradient-to-r from-neon-blue to-neon-purple shadow-neon-blue rounded-full"></div>
+            </div>
+            <!-- Bar Chart -->
+            <div class="flex h-28 items-end space-x-2 mt-6">
+                {% for val in [60, 85, 45, 90, 75, 40] %}
+                <div class="flex-1 bg-white/5 rounded-lg relative group h-full overflow-hidden cursor-pointer">
+                    <div class="absolute bottom-0 w-full bg-gradient-to-t from-neon-blue to-neon-purple rounded-lg transition-all duration-700" style="height: {{ val }}%"></div>
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 bg-black/50 text-[10px] font-black text-white">{{ val }}%</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="flex justify-between text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                <span>Du</span><span>Se</span><span>Ch</span><span>Pa</span><span>Ju</span><span>Sh</span>
+            </div>
+        </div>
+        <button onclick="document.getElementById('messageModal').classList.remove('hidden')"
+                class="w-full mt-6 py-4 glass-dark neon-border-purple rounded-2xl text-xs font-black text-neon-purple hover:bg-neon-purple/10 transition-all uppercase tracking-widest">
+            <i class="fa-solid fa-paper-plane mr-2"></i>O'qituvchiga savol yuborish
+        </button>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div id="messageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-purple rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-2xl font-black text-white uppercase tracking-tight">Xabar Yuborish</h2>
+                <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Markazga so'rov</p>
+            </div>
+            <button onclick="document.getElementById('messageModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/cabinet/message" class="space-y-5">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Mavzu</label>
+                <select name="subject" class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="To'lov haqida savol">To'lov haqida savol</option>
+                    <option value="Dars jadvali haqida">Dars jadvali haqida</option>
+                    <option value="O'qituvchi haqida">O'qituvchi haqida</option>
+                    <option value="Boshqa">Boshqa</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Xabar matni</label>
+                <textarea name="message" required rows="4" placeholder="Xabaringizni yozing..."
+                          class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 font-bold text-sm resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-purple rounded-2xl text-sm font-black text-white hover:bg-neon-purple/10 active-glow transition-all uppercase tracking-widest">
+                <i class="fa-solid fa-paper-plane mr-2"></i>Yuborish
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

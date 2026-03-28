@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% set active_page = 'finance' %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-[slideDown_0.5s_ease-out]">
+    <div>
+        <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-cyan to-neon-blue bg-clip-text text-transparent tracking-tighter mb-1">Moliya</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Revenue Stream Management</p>
+    </div>
+    <button onclick="document.getElementById('addPaymentModal').classList.remove('hidden')"
+            class="px-6 py-3 glass-dark neon-border-blue rounded-2xl text-xs font-black text-neon-blue hover:shadow-neon-blue transition-all flex items-center space-x-2 active-glow">
+        <i class="fa-solid fa-plus"></i><span>To'lov kiritish</span>
+    </button>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  {% for msg in messages %}
+  <div class="mb-4 px-5 py-3 bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan rounded-2xl text-xs font-black uppercase tracking-widest">{{ msg }}</div>
+  {% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- Stats Row -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-[fadeIn_0.6s_ease-out]">
+    <div class="glass-dark p-6 rounded-[2rem] neon-border-blue text-center">
+        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Jami tushum</p>
+        <h3 class="text-xl font-black text-neon-cyan">{{ "{:,.0f}".format(total) }} UZS</h3>
+    </div>
+    <div class="glass-dark p-6 rounded-[2rem] border-neon-purple/20 text-center">
+        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Tranzaksiyalar</p>
+        <h3 class="text-xl font-black text-white">{{ payments | length }}</h3>
+    </div>
+    <div class="glass-dark p-6 rounded-[2rem] border-neon-pink/20 text-center">
+        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Bu oy</p>
+        <h3 class="text-xl font-black text-neon-pink">—</h3>
+    </div>
+    <div class="glass-dark p-6 rounded-[2rem] border-neon-cyan/20 text-center">
+        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">O'rtacha to'lov</p>
+        <h3 class="text-xl font-black text-white">{{ "{:,.0f}".format(total / (payments | length) if payments else 0) }}</h3>
+    </div>
+</div>
+
+<!-- Payments Table -->
+<div class="glass-dark rounded-[2.5rem] neon-border-blue shadow-3d overflow-hidden animate-[fadeIn_0.8s_ease-out]">
+    <div class="p-6 border-b border-slate-800 bg-white/5 flex justify-between items-center">
+        <h2 class="text-lg font-black text-white uppercase tracking-tight">To'lovlar tarixi</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] border-b border-slate-800">
+                    <th class="px-6 py-4">Talaba</th>
+                    <th class="px-6 py-4">Miqdor</th>
+                    <th class="px-6 py-4">Usul</th>
+                    <th class="px-6 py-4">Sana</th>
+                    <th class="px-6 py-4 text-right">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/50">
+                {% for payment in payments %}
+                <tr class="group hover:bg-white/5 transition-all">
+                    <td class="px-6 py-5">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-9 h-9 rounded-xl bg-neon-blue/10 border border-neon-blue/20 flex items-center justify-center text-neon-blue text-xs font-black">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-white">{{ payment.student.user.username if payment.student and payment.student.user else '—' }}</p>
+                                <p class="text-[9px] text-slate-500">#{{ payment.id }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-5 font-black text-neon-cyan text-sm">+ {{ "{:,.0f}".format(payment.amount) }} UZS</td>
+                    <td class="px-6 py-5 text-sm font-bold text-slate-300">{{ payment.method }}</td>
+                    <td class="px-6 py-5 text-sm font-bold text-slate-400">{{ payment.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="px-6 py-5 text-right">
+                        <span class="px-3 py-1 bg-neon-blue/10 text-neon-cyan text-[10px] font-black rounded-full border border-neon-blue/20">Bajarildi</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-16 text-center">
+                        <p class="text-slate-500 font-black tracking-widest uppercase text-sm">Hali to'lov kiritilmagan</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Payment Modal -->
+<div id="addPaymentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-blue rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black text-white uppercase tracking-tight">To'lov Kiritish</h2>
+            <button onclick="document.getElementById('addPaymentModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/finance/add" class="space-y-5">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Talaba</label>
+                <select name="student_id" required class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="">— Talabani tanlang —</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.user.username if student.user else '—' }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Miqdor (UZS)</label>
+                <input type="number" name="amount" required min="1000" placeholder="500000"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">To'lov usuli</label>
+                <select name="method" class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none font-bold text-sm bg-slate-900">
+                    <option value="Naqd">Naqd pul</option>
+                    <option value="Karta">Karta</option>
+                    <option value="Click">Click</option>
+                    <option value="Payme">Payme</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-blue rounded-2xl text-sm font-black text-white hover:bg-neon-blue/10 active-glow transition-all uppercase tracking-widest">
+                To'lovni saqlash
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

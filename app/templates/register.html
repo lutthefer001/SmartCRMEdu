@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set hide_sidebar = True %}
+
+{% block content %}
+<div class="w-full max-w-lg glass-dark p-10 rounded-[2.5rem] neon-border-purple shadow-2xl relative z-10 animate-[fadeIn_0.5s_ease-out] mt-10">
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-black bg-gradient-to-r from-white via-neon-purple to-neon-blue bg-clip-text text-transparent tracking-tighter">Initialize Account</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em] mt-2">Create New Access Protocol</p>
+    </div>
+
+    <form method="POST" action="/register" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2 col-span-full">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Username Hub</label>
+            <input type="text" name="username" required class="w-full px-6 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 transition-all font-bold">
+        </div>
+
+        <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Email Access</label>
+            <input type="email" name="email" required class="w-full px-6 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 transition-all font-bold">
+        </div>
+
+        <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Connect Phone</label>
+            <input type="text" name="phone" required class="w-full px-6 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 transition-all font-bold">
+        </div>
+        
+        <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Primary Cipher</label>
+            <input type="password" name="password" required class="w-full px-6 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 transition-all font-bold">
+        </div>
+
+        <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Repeat Cipher</label>
+            <input type="password" name="confirm_password" required class="w-full px-6 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 transition-all font-bold">
+        </div>
+
+        <button type="submit" class="col-span-full py-5 glass-dark neon-border-purple rounded-2xl text-[12px] font-black text-white hover:bg-neon-purple/10 transition-all uppercase tracking-[0.2em] shadow-neon-purple active-glow">
+            Generate Node Profile
+        </button>
+    </form>
+
+    <div class="mt-8 text-center">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            Existing Node Access? <a href="/login" class="text-neon-purple hover:text-neon-blue underline transition-colors">Port In Log</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block content %}
+<div class="mb-10 animate-[slideDown_0.5s_ease-out]">
+    <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-blue to-neon-purple bg-clip-text text-transparent tracking-tighter mb-2">System Analytics</h1>
+    <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">SmartCRM Live Core Interface</p>
+</div>
+
+<!-- 3D KPI Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+    <!-- Jami Talabalar -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-blue relative overflow-hidden group hover:shadow-neon-blue transition-all duration-500 float-3d">
+        <div class="absolute -right-8 -top-8 w-32 h-32 bg-neon-blue/10 rounded-full blur-3xl group-hover:bg-neon-blue/20 transition-all"></div>
+        <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 glass-dark rounded-2xl flex items-center justify-center text-neon-blue text-2xl shadow-neon-blue">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <span class="text-[10px] font-black text-neon-cyan px-3 py-1 bg-neon-blue/10 rounded-full tracking-widest">+12.5%</span>
+        </div>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Database Nodes</p>
+        <h3 class="text-3xl font-black text-white">{{ stats.students }}</h3>
+        <p class="text-slate-400 text-xs mt-2 font-medium">Jami faol talabalar</p>
+    </div>
+
+    <!-- Faol Guruhlar -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-purple relative overflow-hidden group hover:shadow-neon-purple transition-all duration-500 float-3d [animation-delay:0.2s]">
+        <div class="absolute -right-8 -top-8 w-32 h-32 bg-neon-purple/10 rounded-full blur-3xl group-hover:bg-neon-purple/20 transition-all"></div>
+        <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 glass-dark rounded-2xl flex items-center justify-center text-neon-purple text-2xl shadow-neon-purple">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <span class="text-[10px] font-black text-neon-purple px-3 py-1 bg-neon-purple/10 rounded-full tracking-widest">Active</span>
+        </div>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Cluster Groups</p>
+        <h3 class="text-3xl font-black text-white">{{ stats.groups }}</h3>
+        <p class="text-slate-400 text-xs mt-2 font-medium">Faol o'quv guruhlari</p>
+    </div>
+
+    <!-- Oylik Tushum -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-blue relative overflow-hidden group hover:shadow-neon-blue transition-all duration-500 float-3d [animation-delay:0.4s]">
+        <div class="absolute -right-8 -top-8 w-32 h-32 bg-neon-cyan/10 rounded-full blur-3xl group-hover:bg-neon-cyan/20 transition-all"></div>
+        <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 glass-dark rounded-2xl flex items-center justify-center text-neon-cyan text-2xl shadow-neon-blue">
+                <i class="fa-solid fa-coins"></i>
+            </div>
+            <span class="text-[10px] font-black text-neon-pink px-3 py-1 bg-neon-pink/10 rounded-full tracking-widest">Revenue</span>
+        </div>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Fiscal Stream</p>
+        <h3 class="text-2xl font-black text-white">{{ "{:,.0f}".format(stats.revenue) }} <span class="text-sm font-bold text-slate-500">UZS</span></h3>
+        <p class="text-slate-400 text-xs mt-2 font-medium">Joriy oylik tushum</p>
+    </div>
+
+    <!-- CRM Lidlar -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-blue relative overflow-hidden group hover:shadow-neon-blue transition-all duration-500 float-3d [animation-delay:0.6s]">
+        <div class="absolute -right-8 -top-8 w-32 h-32 bg-neon-blue/10 rounded-full blur-3xl group-hover:bg-neon-blue/20 transition-all"></div>
+        <div class="flex items-center justify-between mb-6">
+            <div class="w-14 h-14 glass-dark rounded-2xl flex items-center justify-center text-neon-blue text-2xl shadow-neon-blue">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <span class="text-[10px] font-black text-neon-cyan px-3 py-1 bg-neon-blue/10 rounded-full tracking-widest">New</span>
+        </div>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Signal Leads</p>
+        <h3 class="text-3xl font-black text-white">{{ stats.leads }}</h3>
+        <p class="text-slate-400 text-xs mt-2 font-medium">Yangi murojaatlar</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <!-- Activity Stream -->
+    <div class="lg:col-span-2 glass-dark rounded-[2.5rem] neon-border-blue shadow-3d overflow-hidden animate-[fadeIn_0.8s_ease-out]">
+        <div class="p-8 border-b border-slate-800 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black text-white tracking-tight">Recent Enrollments</h2>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Live system updates</p>
+            </div>
+            <a href="/students" class="px-6 py-3 glass-dark neon-border-blue rounded-2xl text-xs font-black text-neon-blue hover:bg-neon-blue/10 transition-all">View All Nodes</a>
+        </div>
+        <div class="overflow-x-auto p-4">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">
+                        <th class="px-6 py-4">Node Profile</th>
+                        <th class="px-6 py-4">Protocol</th>
+                        <th class="px-6 py-4 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for student in recent_students %}
+                    <tr class="group hover:bg-white/5 transition-all">
+                        <td class="px-6 py-6 flex items-center space-x-4">
+                            <div class="w-10 h-10 rounded-xl glass-dark flex items-center justify-center font-black text-neon-blue text-sm neon-border-blue group-hover:shadow-neon-blue transition-all">
+                                {{ student.user.username[:2].upper() if student.user else 'ST' }}
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-white uppercase tracking-tight">{{ student.user.username if student.user else 'No User' }}</p>
+                                <p class="text-[9px] text-slate-500 font-bold uppercase">Authorized Access</p>
+                            </div>
+                        </td>
+                        <td class="px-6 py-6">
+                            <span class="text-xs font-bold text-slate-300">Basic Enrollment</span>
+                        </td>
+                        <td class="px-6 py-6 text-right">
+                            <span class="px-3 py-1 bg-neon-blue/10 text-neon-cyan text-[10px] font-black rounded-lg neon-border-blue active-glow">{{ student.status }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-6 py-12 text-center text-slate-500 font-bold tracking-widest">NO DATA DETECTED IN CORE</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quick Actions 3D -->
+    <div class="glass-dark rounded-[2.5rem] neon-border-purple shadow-3d p-8 animate-[fadeIn_1s_ease-out]">
+        <h2 class="text-xl font-black text-white mb-8 tracking-tight">Rapid Terminal</h2>
+        <div class="space-y-4">
+            <button class="w-full p-5 glass-dark neon-border-blue rounded-2xl flex items-center space-x-4 hover:bg-neon-blue/10 transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-neon-blue/10 flex items-center justify-center text-neon-blue group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">New Student</p>
+                    <p class="text-[9px] font-bold text-slate-500">Inject code to DB</p>
+                </div>
+            </button>
+            <button class="w-full p-5 glass-dark neon-border-purple rounded-2xl flex items-center space-x-4 hover:bg-neon-purple/10 transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-neon-purple/10 flex items-center justify-center text-neon-purple group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Log Payment</p>
+                    <p class="text-[9px] font-bold text-slate-500">Fiscal stream entry</p>
+                </div>
+            </button>
+            <div class="pt-8 mt-10 border-t border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">System Stability</span>
+                    <span class="text-[10px] font-black text-neon-cyan tracking-widest">99.9%</span>
+                </div>
+                <div class="w-full h-1.5 glass-dark rounded-full overflow-hidden">
+                    <div class="w-[99.9%] h-full bg-gradient-to-r from-neon-blue to-neon-purple shadow-neon-blue"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

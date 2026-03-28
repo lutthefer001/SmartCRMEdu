@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set active_page = 'settings' %}
+
+{% block content %}
+<div class="mb-8 animate-[slideDown_0.5s_ease-out]">
+    <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-cyan to-neon-purple bg-clip-text text-transparent tracking-tighter mb-1">Sozlamalar</h1>
+    <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Profile & System Configuration</p>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  {% for msg in messages %}
+  <div class="mb-6 px-5 py-4 bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan rounded-2xl text-xs font-black uppercase tracking-widest animate-pulse">
+    <i class="fa-solid fa-circle-check mr-2"></i>{{ msg }}
+  </div>
+  {% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-[fadeIn_0.8s_ease-out]">
+    <!-- Profile Update -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-blue shadow-3d">
+        <h2 class="text-xl font-black text-white mb-6 uppercase flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-2xl bg-neon-blue/10 flex items-center justify-center text-neon-blue border border-neon-blue/20">
+                <i class="fa-solid fa-user-pen"></i>
+            </div>
+            <span>Profil Ma'lumotlari</span>
+        </h2>
+        <form method="POST" class="space-y-5">
+            <input type="hidden" name="action" value="update_profile">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Username (o'zgartirilmaydi)</label>
+                <input type="text" value="{{ current_user.username }}" disabled
+                       class="w-full px-5 py-4 glass-dark border border-slate-700 rounded-2xl text-slate-500 cursor-not-allowed font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Email</label>
+                <input type="email" name="email" value="{{ current_user.email or '' }}" placeholder="email@example.com"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Telefon raqam</label>
+                <input type="text" name="phone" value="{{ current_user.phone or '' }}" placeholder="+998901234567"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-blue rounded-2xl text-sm font-black text-white hover:bg-neon-blue/10 active-glow transition-all uppercase tracking-widest">
+                <i class="fa-solid fa-floppy-disk mr-2"></i>Saqlash
+            </button>
+        </form>
+    </div>
+
+    <!-- Password Change -->
+    <div class="glass-dark p-8 rounded-[2.5rem] neon-border-purple shadow-3d">
+        <h2 class="text-xl font-black text-white mb-6 uppercase flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-2xl bg-neon-purple/10 flex items-center justify-center text-neon-purple border border-neon-purple/20">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <span>Parolni O'zgartirish</span>
+        </h2>
+        <form method="POST" class="space-y-5">
+            <input type="hidden" name="action" value="change_password">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Joriy parol</label>
+                <input type="password" name="old_password" required placeholder="••••••••"
+                       class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Yangi parol</label>
+                <input type="password" name="new_password" required placeholder="••••••••" minlength="6"
+                       class="w-full px-5 py-4 glass-dark neon-border-purple rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-purple/40 font-bold text-sm">
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-purple rounded-2xl text-sm font-black text-white hover:bg-neon-purple/10 transition-all uppercase tracking-widest">
+                <i class="fa-solid fa-key mr-2"></i>Parolni yangilash
+            </button>
+        </form>
+    </div>
+
+    <!-- Account Info Card -->
+    <div class="glass-dark p-8 rounded-[2.5rem] border border-slate-800 lg:col-span-2">
+        <h2 class="text-xl font-black text-white mb-6 uppercase flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 border border-slate-700">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <span>Hisob Ma'lumotlari</span>
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-4 glass-dark border border-slate-800 rounded-2xl">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Username</p>
+                <p class="text-sm font-black text-white">{{ current_user.username }}</p>
+            </div>
+            <div class="p-4 glass-dark border border-slate-800 rounded-2xl">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Rol</p>
+                <p class="text-sm font-black text-neon-cyan">{{ current_user.role }}</p>
+            </div>
+            <div class="p-4 glass-dark border border-slate-800 rounded-2xl">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Email</p>
+                <p class="text-sm font-black text-white">{{ current_user.email or '—' }}</p>
+            </div>
+            <div class="p-4 glass-dark border border-slate-800 rounded-2xl">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Telefon</p>
+                <p class="text-sm font-black text-white">{{ current_user.phone or '—' }}</p>
+            </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-slate-800">
+            <a href="/logout" class="inline-flex items-center space-x-2 px-6 py-3 glass-dark rounded-2xl text-xs font-black text-neon-pink hover:bg-neon-pink/10 border border-neon-pink/20 hover:border-neon-pink/40 transition-all">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Tizimdan chiqish</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

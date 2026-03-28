@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% set active_page = 'students' %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-[slideDown_0.5s_ease-out]">
+    <div>
+        <h1 class="text-4xl font-black bg-gradient-to-r from-white via-neon-cyan to-neon-blue bg-clip-text text-transparent tracking-tighter mb-1">Talabalar</h1>
+        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">Student Node Management</p>
+    </div>
+    <button onclick="document.getElementById('addStudentModal').classList.remove('hidden')"
+            class="px-6 py-3 glass-dark neon-border-blue rounded-2xl text-xs font-black text-neon-blue hover:shadow-neon-blue transition-all flex items-center space-x-2">
+        <i class="fa-solid fa-plus"></i><span>Yangi Talaba</span>
+    </button>
+</div>
+
+<!-- Search -->
+<form method="GET" action="/students" class="mb-6">
+    <div class="glass-dark neon-border-blue rounded-2xl flex items-center px-6 py-3 space-x-3">
+        <i class="fa-solid fa-magnifying-glass text-slate-500"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Ism yoki telefon bo'yicha qidirish..."
+               class="flex-1 bg-transparent text-white placeholder-slate-500 outline-none font-bold text-sm">
+        <button type="submit" class="text-neon-blue text-xs font-black uppercase tracking-widest hover:text-white transition-colors">Qidiruv</button>
+    </div>
+</form>
+
+<!-- Table -->
+<div class="glass-dark rounded-[2.5rem] neon-border-blue shadow-3d overflow-hidden animate-[fadeIn_0.8s_ease-out]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] border-b border-slate-800">
+                    <th class="px-6 py-5">Talaba</th>
+                    <th class="px-6 py-5">Telefon</th>
+                    <th class="px-6 py-5">Balans</th>
+                    <th class="px-6 py-5">Status</th>
+                    <th class="px-6 py-5 text-right">Amallar</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/50">
+                {% for student in students %}
+                <tr class="group hover:bg-white/5 transition-all">
+                    <td class="px-6 py-5">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neon-blue/20 to-neon-purple/20 flex items-center justify-center font-black text-white text-sm neon-border-blue border">
+                                {{ student.user.username[:2].upper() if student.user else 'ST' }}
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-white">{{ student.user.username if student.user else '—' }}</p>
+                                <p class="text-[10px] text-slate-500 font-bold">{{ student.user.email or '—' if student.user else '—' }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-5 text-sm font-bold text-slate-300">{{ student.user.phone or '—' if student.user else '—' }}</td>
+                    <td class="px-6 py-5 font-black text-sm {{ 'text-neon-pink' if student.balance < 0 else 'text-neon-cyan' }}">
+                        {{ "{:,.0f}".format(student.balance or 0) }} UZS
+                    </td>
+                    <td class="px-6 py-5">
+                        <span class="px-3 py-1 text-[10px] font-black rounded-full
+                            {{ 'bg-neon-blue/10 text-neon-cyan border border-neon-blue/30' if student.status == 'Active'
+                            else 'bg-slate-800 text-slate-400 border border-slate-700' }}">
+                            {{ student.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-5">
+                        <div class="flex justify-end space-x-2">
+                            <form method="POST" action="/students/delete/{{ student.id }}"
+                                  onsubmit="return confirm('Talabani o\'chirishni tasdiqlaysizmi?')">
+                                <button type="submit" class="w-9 h-9 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-20 text-center">
+                        <i class="fa-solid fa-user-slash text-5xl text-slate-800 mb-4 block"></i>
+                        <p class="text-slate-500 font-black tracking-widest uppercase text-sm">Hech qanday talaba topilmadi</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div id="addStudentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="glass-dark neon-border-blue rounded-[2.5rem] p-10 w-full max-w-md shadow-3d animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black text-white uppercase tracking-tight">Yangi Talaba</h2>
+            <button onclick="document.getElementById('addStudentModal').classList.add('hidden')"
+                    class="w-10 h-10 glass-dark rounded-xl flex items-center justify-center text-slate-400 hover:text-neon-pink transition-all border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="/students/add" class="space-y-5">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Username</label>
+                <input type="text" name="username" required placeholder="kiritish..."
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Telefon</label>
+                <input type="text" name="phone" placeholder="+998901234567"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Parol (default: student123)</label>
+                <input type="password" name="password" placeholder="student123"
+                       class="w-full px-5 py-4 glass-dark neon-border-blue rounded-2xl text-white outline-none focus:ring-2 focus:ring-neon-blue/40 font-bold text-sm">
+            </div>
+            <button type="submit" class="w-full py-4 glass-dark neon-border-blue rounded-2xl text-sm font-black text-white hover:bg-neon-blue/10 active-glow transition-all uppercase tracking-widest">
+                Qo'shish
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
